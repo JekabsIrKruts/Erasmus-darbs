@@ -9,9 +9,98 @@ import 'dart:io';
 // Stage 4: add tag chips below the text.
 // Stage 5 Track A: add a photo thumbnail at the top.
 class EntryCard extends StatelessWidget {
+  final String searchQuery;
   final Entry entry;
 
-  const EntryCard({super.key, required this.entry});
+  const EntryCard({super.key, required this.entry, required this.searchQuery});
+
+  TextSpan _highlightTitle(BuildContext context) {
+    final title = entry.title;
+    final query = searchQuery.trim();
+    final start = title.toLowerCase().indexOf(query.toLowerCase());
+
+    final normalStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
+      fontWeight: FontWeight.bold,
+      color: const Color.fromARGB(255, 73, 112, 68),
+      fontSize: 24,
+      letterSpacing: 1.3,
+    );
+
+    if (query.isEmpty || start == -1) {
+      return TextSpan(text: title, style: normalStyle);
+    }
+
+    final end = start + query.length;
+
+    return TextSpan(
+      style: normalStyle,
+      children: [
+        TextSpan(text: title.substring(0, start)),
+        TextSpan(
+          text: title.substring(start, end),
+          style: const TextStyle(backgroundColor: Colors.yellow),
+        ),
+        TextSpan(text: title.substring(end)),
+      ],
+    );
+  }
+
+  TextSpan _highlightText(BuildContext context) {
+    final text = entry.text;
+    final query = searchQuery.trim();
+    final start = text.toLowerCase().indexOf(query.toLowerCase());
+
+    final normalStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
+      fontSize: 18,
+      color: Color.fromARGB(255, 87, 144, 88),
+    );
+
+    if (query.isEmpty || start == -1) {
+      return TextSpan(text: text, style: normalStyle);
+    }
+
+    final end = start + query.length;
+
+    return TextSpan(
+      style: normalStyle,
+      children: [
+        TextSpan(text: text.substring(0, start)),
+        TextSpan(
+          text: text.substring(start, end),
+          style: const TextStyle(backgroundColor: Colors.yellow),
+        ),
+        TextSpan(text: text.substring(end)),
+      ],
+    );
+  }
+
+  TextSpan _highlightDate(BuildContext context) {
+    final date = DateFormat('EEEE, d MMMM yyyy').format(entry.date).toString();
+    final query = searchQuery.trim();
+    final start = date.toLowerCase().indexOf(query.toLowerCase());
+
+    final normalStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
+      color: const Color.fromARGB(255, 149, 198, 167),
+    );
+
+    if (query.isEmpty || start == -1) {
+      return TextSpan(text: date, style: normalStyle);
+    }
+
+    final end = start + query.length;
+
+    return TextSpan(
+      style: normalStyle,
+      children: [
+        TextSpan(text: date.substring(0, start)),
+        TextSpan(
+          text: date.substring(start, end),
+          style: const TextStyle(backgroundColor: Colors.yellow),
+        ),
+        TextSpan(text: date.substring(end)),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,17 +133,7 @@ class EntryCard extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 160,
-                    child: Text(
-                      entry.title,
-                      maxLines: 2,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: const Color.fromARGB(255, 73, 112, 68),
-                        fontSize: 24,
-                        letterSpacing: 1.3,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
+                    child: RichText(text: _highlightTitle(context)),
                   ),
                   Expanded(
                     child: Icon(
@@ -63,27 +142,13 @@ class EntryCard extends StatelessWidget {
                       size: 40,
                     ),
                   ),
-                  Expanded(
-                    child: Text(
-                      DateFormat('EEEE, d MMMM yyyy').format(entry.date),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: const Color.fromARGB(255, 149, 198, 167),
-                      ),
-                    ),
-                  ),
+
+                  Expanded(child: RichText(text: _highlightDate(context))),
                 ],
               ),
 
               const SizedBox(height: 8),
-              Text(
-                entry.text,
-                style: TextStyle(
-                  fontSize: 18,
-                  color: Color.fromARGB(255, 87, 144, 88),
-                ),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
+              RichText(text: _highlightText(context)),
               if (entry.tags.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Wrap(

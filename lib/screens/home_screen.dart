@@ -4,6 +4,7 @@ import 'package:memory_cards/screens/settings_screen.dart';
 import '../models/entry.dart';
 import '../widgets/entry_card.dart';
 import 'package:memory_cards/utils/storage.dart';
+import 'package:intl/intl.dart';
 
 // {}
 
@@ -23,7 +24,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final query = _searchQuery.toLowerCase();
     return _entries.where((entry) {
       return entry.title.toLowerCase().contains(query) ||
-          entry.text.toLowerCase().contains(query);
+          entry.text.toLowerCase().contains(query) ||
+          DateFormat(
+            'EEEE, d MMMM yyyy',
+          ).format(entry.date).toLowerCase().contains(query);
     }).toList();
   }
 
@@ -131,7 +135,10 @@ class _HomeScreenState extends State<HomeScreen> {
               setState(() => _filteredEntries.removeAt(index));
               saveEntries(_filteredEntries);
             },
-            child: EntryCard(entry: _filteredEntries[index]),
+            child: EntryCard(
+              entry: _filteredEntries[index],
+              searchQuery: _searchQuery,
+            ),
           );
         },
       ),
@@ -259,12 +266,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               onChanged: (value) {
                 setState(() => _searchQuery = value);
-                TextSpan(
-                  text: value,
-                  style: TextStyle(
-                    backgroundColor: const Color.fromARGB(255, 255, 234, 45),
-                  ),
-                );
               },
             ),
           ),
